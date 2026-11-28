@@ -1,29 +1,29 @@
 import re
 import pdfplumber
+import pandas as pd
 from pathlib import Path
 
-fajl = list(Path("fakture").glob("*.pdf"))[4]
+redovi = []
 
-with pdfplumber.open(fajl) as pdf:
-    tekst = "\n".join(strana.extract_text() for strana in pdf.pages)
+for fajl in Path("fakture").glob("*.pdf"):
+    with pdfplumber.open(fajl) as pdf:
+        tekst = "\n".join(strana.extract_text() for strana in pdf.pages)
 
-broj = re.search(r"[A-Z]+-\d{4}-\d{3}", tekst)
-datumi = re.findall(r"\d{2}\.\d{2}\.\d{4}\.", tekst)
+    broj = re.search(r"[A-Z]+-\d{4}-\d{3}", tekst)
+    datumi = re.findall(r"\d{2}\.\d{2}\.\d{4}\.", tekst)
+    pibovi = re.findall(r"PIB[^\d]*(\d{9})", tekst)
+    iznos = re.search(r"UKUPNO RSD:\s*([\d.]+,\d{2})", tekst)
 
-print("Fajl:", fajl.name)
-print("Broj fakture:", broj.group() if broj else "NIJE NAĐEN")
-print("Svi datumi:", datumi)
-print("Datum izdavanja:", datumi[0] if datumi else "NIJE NAĐEN")
+    red = {
+        "Fajl": fajl.name,
+        "Broj fakture": broj.group() if broj else None,
+        "Datum": datumi[0] if datumi else None,
+        "PIB dobavljača": pibovi[0] if pibovi else None,
+        "Ukupno": float(iznos.group(1).replace(".", "").replace(",", ".")) if iznos else None,
+    }
+    redovi.append(red)
+    print("Obrađeno:", fajl.name)
 
-pibovi = re.findall(r"PIB[^\d]*(\d{9})", tekst)
-print("Svi PIB-ovi:", pibovi)
-print("PIB dobavljača:", pibovi[0] if pibovi else "NIJE NAĐEN")
-
-iznos = re.search(r"UKUPNO RSD:\s*([\d.]+,\d{2})", tekst)
-if iznos:
-    tekst_iznosa = iznos.group(1)
-    broj = float(tekst_iznosa.replace(".", "").replace(",", "."))
-    print("Ukupno (tekst):", tekst_iznosa)
-    print("Ukupno (broj):", broj)
-else:
-    print("Ukupno: NIJE NAĐENO")
+tabela = pd.DataFrame(redovi)
+tabela.to_excel("fakture.xlsx", index=False)
+print("Ukupno faktura:", len(redovi))
