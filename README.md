@@ -8,6 +8,7 @@ Python skripta koja čita PDF fakture iz foldera i pravi Excel tabelu sa ključn
 - Za svaku fakturu preuzima srednji kurs EUR (NBS) na dan izdavanja i računa iznos u evrima
 - Upisuje sve u `fakture.xlsx`
 - Fakture koje ne mogu da se pročitaju preskače i beleži u `greske.txt`
+- ![Primer rezultata](excel.png)
 
 ## Kako se pokreće
 ```
@@ -16,7 +17,7 @@ python citaj.py
 ```
 
 ## Ograničenja
-- Radi samo sa digitalnim PDF-ovima (ne sa skeniranim)
+- Skenirane fakture (PDF koji je samo slika) program prepoznaje i preskače, ali ne može da ih pročita. Rešenje je AI model koji čita slike.
 - Prilagođeno jednom formatu fakture
 - Za kurs je potrebna internet konekcija
 
